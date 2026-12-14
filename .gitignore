@@ -1,0 +1,6 @@
+target/
+*.bak
+*.tmp
+vault.bin
+connections.toml
+appearance.toml
