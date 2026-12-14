@@ -1,4 +1,6 @@
 //! shellConnect: Ordnerbaum links, Sitzungen als Tabs, Eigenschaften rechts.
+// Unter Windows im Release-Build kein zusaetzliches Konsolenfenster oeffnen.
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
 mod style;
 mod terminal_view;

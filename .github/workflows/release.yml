@@ -1,0 +1,66 @@
+name: Release
+
+# Baut shellConnect fuer Windows und Linux.
+# - Manuell starten (Actions -> Release -> Run workflow): fertige Dateien als Download am Lauf.
+# - Version taggen (git tag v0.1.0 && git push --tags): zusaetzlich ein GitHub-Release mit den Dateien.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Tests
+        run: cargo test --release
+      - name: Bauen
+        run: cargo build --release
+      - name: Paket vorbereiten
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item target/release/ssh-manager.exe dist/shellConnect-windows-x64.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shellConnect-windows-x64
+          path: dist/shellConnect-windows-x64.exe
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/shellConnect-windows-x64.exe
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Systembibliotheken
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libxkbcommon-dev libwayland-dev libx11-dev libxcb1-dev libgl1-mesa-dev
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Tests
+        run: cargo test --release
+      - name: Bauen
+        run: cargo build --release
+      - name: Paket vorbereiten
+        run: |
+          mkdir -p dist
+          cp target/release/ssh-manager dist/shellConnect-linux-x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shellConnect-linux-x64
+          path: dist/shellConnect-linux-x64
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/shellConnect-linux-x64
