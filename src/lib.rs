@@ -304,7 +304,7 @@ mod tests {
         let mut t = Tree::new();
         let f = t.add(None, "Campus", Kind::Folder, Settings {
             username: Some("admin".into()),
-            password: Some("geheim".into()),
+            password: Some(Zeroizing::new("geheim".to_string())),
             ciphers: Some(vec!["aes256-ctr".into()]),
             ..Default::default()
         });
